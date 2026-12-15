@@ -1,0 +1,10 @@
+# Data asli RT tidak pernah masuk repo
+data-publik.json
+data-warga*.json
+data-warga*.csv
+*.env
+.env*
+*token*
+*secret*
+*kunci*
+backup/
