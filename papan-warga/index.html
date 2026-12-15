@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asisten RT — Papan Warga</title>
+<style>
+  body{font-family:system-ui,sans-serif;font-size:18px;background:#f8fafc;color:#020617;margin:0}
+  header{background:#0c4a6e;color:#fff;padding:20px}
+  main{max-width:720px;margin:auto;padding:16px;display:grid;gap:16px}
+  section{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px}
+  button,input,select,textarea{font:inherit;min-height:52px;width:100%;margin:6px 0}
+  button{background:#0369a1;color:#fff;border:0;border-radius:10px}
+  :focus-visible{outline:4px solid #f59e0b;outline-offset:2px}
+</style>
+</head>
+<body>
+<header><h1 id="namaRt">Asisten RT</h1><p>Papan informasi warga</p></header>
+<main>
+  <section><h2>Pengumuman</h2><div id="pengumuman">Memuat…</div></section>
+  <section><h2>Kas RT</h2><p id="kas">Memuat…</p></section>
+  <section>
+    <h2>Cek iuran</h2>
+    <p>Pilih blok, nomor rumah, dan periode. Nama tidak ditampilkan.</p>
+    <input id="blok" placeholder="Blok, mis. A" aria-label="Blok">
+    <input id="nomor" placeholder="Nomor rumah, mis. 01" aria-label="Nomor rumah">
+    <input id="periode" type="month" aria-label="Periode">
+    <button id="cek">Cek status</button>
+    <p id="hasilIuran" role="status"></p>
+  </section>
+  <section><h2>Jadwal ronda</h2><div id="ronda">Memuat…</div></section>
+  <section>
+    <h2>Pengajuan surat / laporan</h2>
+    <textarea id="pesan" placeholder="Tulis keperluanmu"></textarea>
+    <button id="kirimWa">Kirim via WhatsApp ke Pak RT</button>
+  </section>
+  <section><h2>Kontak darurat</h2><div id="darurat">Memuat…</div></section>
+</main>
+<script>
+// Ganti placeholder ini saat pemasangan. Jangan commit nomor asli ke repo contoh.
+const NOMOR_WA_PAK_RT = "NOMOR_WA_PAK_RT";
+let data = null;
+fetch("data-publik.json").then(r => r.json()).then(d => {
+  data = d;
+  document.getElementById("namaRt").textContent = "Asisten " + d.namaRt;
+  document.getElementById("pengumuman").innerHTML =
+    d.pengumuman.map(p => `<article><h3>${p.judul}</h3><p>${p.isi}</p></article>`).join("") || "Belum ada pengumuman.";
+  document.getElementById("kas").textContent = "Saldo kas: Rp" + d.kas.saldo.toLocaleString("id-ID");
+  document.getElementById("ronda").innerHTML =
+    d.ronda.map(r => `<p>${r.hari}: ${r.petugas}</p>`).join("") || "Belum ada jadwal.";
+  document.getElementById("darurat").innerHTML =
+    d.kontakDarurat.map(k => `<p>${k.nama}: <a href="tel:${k.nomor}">${k.nomor}</a></p>`).join("");
+}).catch(() => {
+  document.getElementById("pengumuman").textContent =
+    "Data belum dipasang. Salin contoh-data/data-publik.example.json menjadi data-publik.json.";
+});
+document.getElementById("cek").onclick = () => {
+  const blok = document.getElementById("blok").value.trim();
+  const nomor = document.getElementById("nomor").value.trim();
+  const periode = document.getElementById("periode").value;
+  const baris = data && data.iuran.find(i => i.blok === blok && i.nomor === nomor && i.periode === periode);
+  document.getElementById("hasilIuran").textContent = !baris
+    ? "Belum ada catatan untuk rumah dan periode itu."
+    : baris.status === "lunas" ? "LUNAS" : "BELUM LUNAS";
+};
+document.getElementById("kirimWa").onclick = () => {
+  const pesan = encodeURIComponent(document.getElementById("pesan").value);
+  location.href = `https://wa.me/${NOMOR_WA_PAK_RT}?text=${pesan}`;
+};
+</script>
+</body>
+</html>
