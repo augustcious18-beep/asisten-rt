@@ -42,6 +42,11 @@ contoh-data/                Contoh data publik kosong (placeholder)
 docs/privasi.md             Aturan data yang boleh dan tidak boleh tampil
 ```
 
+## Project kecil lainnya
+
+Aku lagi rutin bikin project kecil dan share di sini, kalau mau follow
+sangat dipersilakan: [@augustcious](https://www.threads.com/@augustcious)
+
 ## Lisensi
 
 MIT. Silakan pakai, ubah, dan sebarkan, cantumkan lisensinya.
